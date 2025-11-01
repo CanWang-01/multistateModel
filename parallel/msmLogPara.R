@@ -1,5 +1,6 @@
 # Initiation ----
 # setwd('D:/NUS Dropbox/Xiangyuan Huang/github/')
+check1 <- Sys.time()
 setwd('multistateModel/parallel')
 rm(list = ls())
 set.seed(123)
@@ -55,7 +56,7 @@ followRS <- history %>%
   mutate(timeE = timeE + 0.5,
          dur = timeE - time0,
          timeE2 = time0 + pmin(dur, 1825)) %>% 
-  filter(id < 400000)
+  filter(id < 800000)
 
 
 N <- nrow(followRS)
@@ -115,6 +116,7 @@ df_fl <- list(N = N, P = P, X = X, t = t, s0 = s0, s1 = s1)
 # 
 # 
 # 5. Function:likelihood ----
+check2 <- Sys.time()
 func <- function(ch){
   print(exists('parLapply'))
   loglik <- msm_loglik(ch$s0, ch$s1, ch$t,
@@ -131,7 +133,7 @@ ready <- Sys.time()
 logpara <- rep(-10, 12)
 best_logpara <- logpara 
 step_size <- 0.1 
-n_iter <- 2000
+n_iter <- 20
 best_loglik <- -Inf
 loglik_current <- -Inf
 samples <- matrix(NA, nrow = n_iter, ncol = length(logpara))
@@ -140,7 +142,7 @@ print('check4')
 
 for (i in 1:n_iter) {
   print(paste0('Iteration ', i))
-  if (i %% 100 == 0){print(Sys.time())}
+  print(Sys.time())
   print(best_logpara)
   proposal <- best_logpara + rnorm(length(logpara), mean = 0, sd = step_size)
   print(proposal)
@@ -166,11 +168,13 @@ for (i in 1:n_iter) {
     a43 = theta[chunk_ids==i, 11],
     a45 = theta[chunk_ids==i, 12]
   ))
+  print(Sys.time())
 
   loglik <- parLapply(cl, chunks, func)
   print(loglik)
   loglik_prop <- sum(unlist(loglik))
   print(paste0('Sum of likelihood: ', loglik_prop))
+  print(Sys.time())
   
   alpha <- exp(loglik_prop - loglik_current)
   if (runif(1) < alpha) {
@@ -179,14 +183,17 @@ for (i in 1:n_iter) {
   }
   
   samples[i, ] <- best_logpara
+  print(Sys.time())
 }
 
 stopCluster(cl)
-write.csv(samples, 'mcmc-sample.csv', row.names = F)
+# write.csv(samples, 'mcmc-sample.csv', row.names = F)
 
-finish <- Sys.time()
-print(start)
-print(ready)
-print(finish)
+check3 <- Sys.time()
+
+print(check1)
+print(check2)
+print(check3)
+
 q()
 

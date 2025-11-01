@@ -8,7 +8,7 @@
 # Run multistate model with rstan ----
 rm(list = ls())
 # setwd('D:/ASPIRE/')
-setwd('demonstration/generalData')
+setwd('multistateModel/rstanMSM/')
 print(getwd())
 
 
@@ -57,7 +57,8 @@ CTMT <- stan_model("msmModelLOG.stan")
 followRS <- follow %>%
   mutate(day0 = day - 1) %>%
   rename(day1 = day, state1 = stateNew) %>%
-  dplyr::select(id, age, sex, day0, day1, state0, state1)
+  dplyr::select(id, age, sex, day0, day1, state0, state1) %>%
+  filter(id < 100, day0 < 8)
 
 N <- nrow(followRS)
 P <- 2
@@ -73,10 +74,10 @@ df_fl <- list(N = N, P = P, X = X, t0 = t0, t1 = t1,
 
 fit1 <- sampling(CTMT,
                  data = df_fl,
-                 iter = 2000,
-                 warmup = 500,
-                 chains = 4,
-                 cores = 4,
+                 iter = 500,
+                 warmup = 200,
+                 chains = 1,
+                 cores = 1,
                  seed = 321)
 saveRDS(fit1, file = "sampling/fit1.rds")
 pars=c('loga12', 'loga13', 'loga15', "loga21", "loga24", 'loga25',

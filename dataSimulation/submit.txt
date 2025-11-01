@@ -1,0 +1,15 @@
+#!/bin/bash
+#PBS -N MSM-data-simulation
+#PBS -l select=1:ncpus=1:mem=150gb
+#PBS -l walltime=10:00:00
+#PBS -j oe
+#PBS -o runninglog.txt
+#PBS -P personal-huangxy
+#PBS -q normal
+
+#cd $PBS_O_WORKDIR
+
+module load miniforge3
+conda activate myRenv
+
+Rscript dataSimulation/dataSim_pilot.R

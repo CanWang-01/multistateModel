@@ -1,0 +1,77 @@
+// This stan code does not independently run on itself, 
+// but instead provide function that can execute in R
+
+functions {
+  
+  // Compute transition probability matrix using matrix exponential
+  //matrix P_mat(matrix Q, real t) {
+    //return matrix_exp(Q * t);
+  //}
+
+  // Log-likelihood for one subject
+  //real subject_loglik(int s0, int s1, real t, matrix Q) {
+  //  matrix[5,5] P = P_mat(Q, t);
+  //  p[5,5] = 1;
+  //  return categorical_lpmf(s1 | to_vector(P[s0]));
+  //}
+
+real subject_loglik(int s0, int s1, real t, matrix Q) {
+    matrix[5,5] P = matrix_exp(Q * t);
+   // P[5,1] = 0;
+    //P[5,2] = 0;
+    //P[5,3] = 0;
+    //P[5,4] = 0;
+    //P[5,5] = 1;
+    
+    vector[5] p_row = to_vector(P[s0]);
+    p_row = p_row/sum(p_row);
+    return categorical_lpmf(s1 | p_row);
+    // return categorical_lpmf(s1 | to_vector(P[s0]));
+  }
+  
+  // Total log-likelihood for multiple subjects
+  real msm_loglik(int[] s0, int[] s1, vector t, 
+  real[] a12, real[] a13, real[] a15,
+  real[] a21, real[] a24, real[] a25,
+  real[] a31, real[] a34, real[] a35,
+  real[] a42, real[] a43, real[] a45) {
+  int N = size(s0);
+    real ll = 0;
+    for (n in 1:N) {
+    matrix[5,5] Q = rep_matrix(0, 5, 5);
+    
+    Q[1,1] = -a12[n] - a13[n] - a15[n];
+    Q[1,2] = a12[n];
+    Q[1,3] = a13[n];
+    Q[1,4] = 0;
+    Q[1,5] = a15[n];
+    
+    Q[2,1] = a21[n];
+    Q[2,2] = -a21[n] - a24[n] - a25[n];
+    Q[2,3] = 0;
+    Q[2,4] = a24[n];
+    Q[2,5] = a25[n];
+    
+    Q[3,1] = a31[n];
+    Q[3,2] = 0;
+    Q[3,3] = -a31[n] - a34[n] - a35[n];
+    Q[3,4] = a34[n];
+    Q[3,5] = a35[n];
+    
+    Q[4,1] = 0;
+    Q[4,2] = a42[n];
+    Q[4,3] = a43[n];
+    Q[4,4] = -a42[n] - a43[n] - a45[n];
+    Q[4,5] = a45[n];
+    
+    Q[5,1] = 0;
+    Q[5,2] = 0;
+    Q[5,3] = 0;
+    Q[5,4] = 0;
+    Q[5,5] = 0;
+    
+    ll += subject_loglik(s0[n], s1[n], t[n], Q);
+    }
+    return ll;
+  }
+}

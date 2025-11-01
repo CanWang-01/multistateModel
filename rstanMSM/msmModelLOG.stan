@@ -84,21 +84,21 @@ transformed parameters {
 
 model {
   // Priors
-  loga12 ~ normal(0, 1);
-  loga13 ~ normal(0, 1);
-  loga15 ~ normal(0, 1);
+  loga12 ~ normal(-10, 1);
+  loga13 ~ normal(-10, 1);
+  loga15 ~ normal(-10, 1);
   
-  loga21 ~ normal(0, 1);
-  loga24 ~ normal(0, 1);
-  loga25 ~ normal(0, 1);
+  loga21 ~ normal(-10, 1);
+  loga24 ~ normal(-10, 1);
+  loga25 ~ normal(-10, 1);
   
-  loga31 ~ normal(0, 1);
-  loga34 ~ normal(0, 1);
-  loga35 ~ normal(0, 1);
+  loga31 ~ normal(-10, 1);
+  loga34 ~ normal(-10, 1);
+  loga35 ~ normal(-10, 1);
   
-  loga42 ~ normal(0, 1);
-  loga43 ~ normal(0, 1);
-  loga45 ~ normal(0, 1);
+  loga42 ~ normal(-10, 1);
+  loga43 ~ normal(-10, 1);
+  loga45 ~ normal(-10, 1);
   
   // Likelihood
   for (n in 1:N) {

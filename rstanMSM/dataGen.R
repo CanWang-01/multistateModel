@@ -2,7 +2,7 @@
 rm(list = ls())
 # setwd('U:/LS7')
 # setwd('D:/ASPIRE/')
-setwd('demonstration/generalData/')
+setwd('multistateModel/rstanMSM/')
 
 
 # Library ----

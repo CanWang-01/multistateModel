@@ -1,0 +1,16 @@
+#!/bin/bash
+#PBS -N rstan-logcoef
+#PBS -l select=1:ncpus=50:mem=500gb
+#PBS -l walltime=5:00:00
+#PBS -j oe
+#PBS -o resultCL.txt
+#PBS -P personal-huangxy
+#PBS -q normal
+
+#cd $PBS_O_WORKDIR
+
+module load miniforge3
+conda activate myRenv
+
+Rscript multistateModel/rstanMSM/dataSim.R
+Rscript multistateModel/rstanMSM/dataGen.R

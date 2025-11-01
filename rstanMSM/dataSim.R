@@ -2,7 +2,7 @@
 rm(list = ls())
 # setwd('U:/dataSimulation')
 # setwd('D:/ASPIRE/')
-setwd('demonstration/generalData')
+setwd('multistateModel/rstanMSM/')
 print(getwd())
 set.seed(908)
 
@@ -43,8 +43,8 @@ library(parallel)
 
 
 # Parameters ----
-N <- 500
-nDays <- 20
+N <- 10000
+nDays <- 300
 
 a12 <- 0.05
 a13 <- 0.05
