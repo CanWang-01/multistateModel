@@ -6,6 +6,7 @@ if(getwd() != 'D:/NUS Dropbox/Xiangyuan Huang/github/multistateModel/rstan'){
   setwd('multistateModel/informativeObs')
 }
 print(getwd())
+print(Sys.time())
 
 
 
@@ -106,6 +107,7 @@ t1 - t0
 
 
 write.csv(res, 'resNUTS.csv')
+print(Sys.time())
 
 
 print(res)

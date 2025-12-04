@@ -13,45 +13,51 @@ using namespace arma;
 double sum_loglik(NumericVector q,
                   NumericVector s0,
                   NumericVector s1,
-                  double t = 1) {
+                  NumericVector t) {
   
   int n = s0.size();
-  arma::vec theta(q.size());
-  for(int i=0;i<q.size();i++) theta(i) = std::exp(q[i]);
   
-  // Build 5x5 Q matrix
-  arma::mat Q(5,5,arma::fill::zeros);
+  double r12 = q[0], r13 = q[1], r15 = q[2];
+  double r21 = q[3], r24 = q[4], r25 = q[5];
+  double r31 = q[6], r34 = q[7], r35 = q[8];
+  double r42 = q[9], r43 = q[10], r45 = q[11];
   
-  double r12 = theta[0], r13 = theta[1], r15 = theta[2];
-  double r21 = theta[3], r24 = theta[4], r25 = theta[5];
-  double r31 = theta[6], r34 = theta[7], r35 = theta[8];
-  double r42 = theta[9], r43 = theta[10], r45 = theta[11];
   
-  Q(0,1)=r12; Q(0,2)=r13; Q(0,4)=r15; Q(0,0)=-(r12+r13+r15);
-  Q(1,0)=r21; Q(1,3)=r24; Q(1,4)=r25; Q(1,1)=-(r21+r24+r25);
-  Q(2,0)=r31; Q(2,3)=r34; Q(2,4)=r35; Q(2,2)=-(r31+r34+r35);
-  Q(3,1)=r42; Q(3,2)=r43; Q(3,4)=r45; Q(3,3)=-(r42+r43+r45);
-  // row 4 (absorbing) remains zeros
-  
-  // Compute matrix exponential using Armadillo
-  arma::mat P = arma::expmat(Q * t);
   
   // Likelihood
   double sumloglik = 0.0;
+  
+  // ---- Log prior (standard normal) ----
+  double logprior = 0.0;
+  for (int j = 0; j < q.size(); j++) {
+    double z = q[j];
+    logprior += -0.5 * z * z - 0.5 * std::log(2 * M_PI);
+  }
+  
   for(int i=0;i<n;i++){
+    arma::mat Q(5,5,arma::fill::zeros);
+    
+    double adj = 1.0; 
+
+    Q(0,1)=r12*adj; Q(0,2)=r13*adj; Q(0,4)=r15*adj; Q(0,0)=-(r12+r13+r15)*adj;
+    Q(1,0)=r21*adj; Q(1,3)=r24*adj; Q(1,4)=r25*adj; Q(1,1)=-(r21+r24+r25)*adj;
+    Q(2,0)=r31*adj; Q(2,3)=r34*adj; Q(2,4)=r35*adj; Q(2,2)=-(r31+r34+r35)*adj;
+    Q(3,1)=r42*adj; Q(3,2)=r43*adj; Q(3,4)=r45*adj; Q(3,3)=-(r42+r43+r45)*adj;
+    
+    
+    double ti = t[i];
+    arma::mat P = arma::expmat(Q * ti);
+    
+    
+    
     int row = s0[i]-1;
     int col = s1[i]-1;
     double pij = P(row,col);
     if(!std::isfinite(pij) || pij <= 0.0) pij = 1e-150;
     sumloglik += std::log(pij);
+
   }
-  
-  // Normal prior on log-rates: q ~ N(0, 1)
-  double logprior = 0.0;
-  for(int i=0;i<q.size();i++){
-    double z = (q[i]-(0))/1;
-    logprior += -0.5*z*z - std::log(1) - 0.5*std::log(2*M_PI);
-  }
+
   
   return sumloglik + logprior;
 }
