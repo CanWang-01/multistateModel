@@ -1,0 +1,15 @@
+#!/bin/bash
+#PBS -N msm-discretetime
+#PBS -l select=1:ncpus=100:mpiprocs=100:mem=128gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+#PBS -o runninglog2.txt
+#PBS -P 11004301
+#PBS -q normal
+
+#cd $PBS_O_WORKDIR
+
+module load miniforge3
+conda activate myRenv
+
+Rscript multistateModel/funcTest/rstan_infoOb/msm2.R
