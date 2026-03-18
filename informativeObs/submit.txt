@@ -3,7 +3,7 @@
 #PBS -l select=1:ncpus=100:mpiprocs=100:mem=128gb
 #PBS -l walltime=24:00:00
 #PBS -j oe
-#PBS -o runninglog2.txt
+#PBS -o runninglog.txt
 #PBS -P 11004301
 #PBS -q normal
 
@@ -12,4 +12,4 @@
 module load miniforge3
 conda activate myRenv
 
-Rscript multistateModel/funcTest/rstan_infoOb/msm2.R
+Rscript multistateModel/funcTest/rstan_infoOb/msm.R
