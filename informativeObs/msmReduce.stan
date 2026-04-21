@@ -4,7 +4,9 @@ functions {
                    array[] int s1,
                    array[] int event_type,
                    vector dt,
-                   vector count,
+                   vector count,       
+                   // to speed up model execution, combine repeated rows into one, 
+                   // and assign number of repeated rows to weight
                    array[] int group_id, // keep group_id, but not use it
                    vector age,
                    array[] int sex,
@@ -91,12 +93,12 @@ functions {
 }
 
 data {
-  int<lower=1> K;
-  array[K] int<lower=1,upper=5> s0;
-  array[K] int<lower=1,upper=5> s1;
-  array[K] int<lower=1,upper=3> event_type;  // 1=visit, 2=death, 3=censor
-  vector<lower=0>[K] dt;
-  vector<lower=1>[K] count;
+  int<lower = 1> K;
+  array[K] int<lower = 1,upper = 5> s0;
+  array[K] int<lower = 1,upper = 5> s1;
+  array[K] int<lower = 1,upper = 3> event_type;  // 1=visit, 2=death, 3=censor
+  vector<lower = 0>[K] dt;
+  vector<lower = 1>[K] count;
   array[K] int group_id;            // kept for compatibility, not used here
 
   vector[K] age;                    // ideally centered
@@ -104,8 +106,8 @@ data {
 }
 
 parameters {
-  vector<lower=-12,upper=4>[12] log_q;
-  vector<lower=-10,upper=3>[4]  log_lambda;
+  vector<lower = -12,upper = 4>[12] log_q;
+  vector<lower = -10,upper = 3>[4]  log_lambda;
 
   vector[12] bT_age;  
   vector[4] bO_sex;   
@@ -132,7 +134,7 @@ transformed parameters {
 }
 
 model {
-  // Simple priors (tune as you like)
+  // Simple priors
   log_q      ~ normal(-5, 1);
   log_lambda ~ normal(-4, 1);
   bT_age ~ normal(0, 1);

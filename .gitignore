@@ -25,7 +25,8 @@ funcTest/
 *.csv
 *.rds
 *.zip
-history.csv
+*.history.csv
+submit*.
 
 # Logs and temporary output
 *.log
