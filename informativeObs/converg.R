@@ -1,3 +1,4 @@
+# Check convergence
 # Preparation ----
 rm(list = ls())
 
