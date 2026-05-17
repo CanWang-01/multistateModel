@@ -15,7 +15,7 @@ library(tidyverse)
 
 
 
-# Environment ----
+# Environment ----环境配置重新自己弄
 print(getwd())
 env <- ifelse(str_detect(getwd(), '/home/users/nus'), 1,
               ifelse(str_detect(getwd(), 'aic|AMR'), 2, 3))
@@ -36,20 +36,23 @@ nCores <- detectCores()
 # )
 
 
-
+#这里 Q_base 是 disease process。
+#lambda_base 是 observation process。
+#e3 和 e4 是 misclassification process。
+#这三个过程合在一起，就是当前模型的核心。
 # Functions ----
 simulate_subject_cov <- function(
-    Q_base,            # base transition intensity
-    lambda_base,       # state-specific observation intensity
+    Q_base,            # base transition intensity基础状态转移强度矩阵
+    lambda_base,       # state-specific observation intensity各状态下的基础观察强度/visit intensity
     age,               # age of the subject
     sex,               # sex of the subject
-    beta_age_12,       # effect of age on 1->2 transition
-    beta_sex_l3,       # effect of sex on observation intensity in state 3
-    e3,                # P(observe 1 | true 3)
-    e4,                # P(observe 2 | true 4)
-    max_follow = 3650
+    beta_age_12,       # effect of age on 1->2 transition||age 对 1 -> 2 转移强度的影响
+    beta_sex_l3,       # effect of sex on observation intensity in state 3||sex 对 state 3 观察强度的影响
+    e3,                # P(observe 1 | true 3)真实 state 3 被观察成 state 1 的概率
+    e4,                # P(observe 2 | true 4)真实 state 4 被观察成 state 2 的概率
+    max_follow = 3650  #最大随访时间，默认 3650 天，大约 10 年
 ) {
-  # Misclassification: only true 3 -> obs 1 and true 4 -> obs 2.
+  # Misclassification: only true 3 -> obs 1 and true 4 -> obs 2.只有2种情况会出现误读
   # True 1, 2 and death (5) always observed correctly.
   observe <- function(s) {
     if (s == 3 && runif(1) < e3) return(1)
